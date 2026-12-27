@@ -1,8 +1,6 @@
 # CineVerse: Serverless Movie Discovery on AWS
 
-**Discover. Save. Rewatch.**
-
-A premium serverless movie discovery platform built on AWS, combining a cinematic responsive interface with real cloud-backed catalog, authentication and personal watchlist features.
+A serverless movie catalogue and personal watchlist application built on AWS. It provides a responsive browser interface, a DynamoDB-backed catalogue, Cognito sign-in, and authenticated watchlist operations. Infrastructure is defined in CloudFormation and deployed through repeatable scripts.
 
 ![AWS](https://img.shields.io/badge/AWS-Serverless-orange?logo=amazon-aws)
 ![CloudFormation](https://img.shields.io/badge/IaC-CloudFormation-ff9900?logo=amazon-aws)
