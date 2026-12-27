@@ -51,6 +51,22 @@ def test_validate_movie_name_non_string():
     errors = validate_movie(data, is_update=False)
     assert any("string" in e for e in errors)
 
+def test_validate_movie_rating_boolean_rejected():
+    errors = validate_movie({"MovieName": "Test", "Rating": True}, is_update=False)
+    assert any("Rating must be a number" in e for e in errors)
+
+def test_validate_movie_year_decimal_rejected():
+    errors = validate_movie({"MovieName": "Test", "ReleaseYear": 2024.5}, is_update=False)
+    assert any("ReleaseYear must be an integer" in e for e in errors)
+
+def test_validate_movie_rejects_non_http_poster_url():
+    errors = validate_movie({"MovieName": "Test", "PosterUrl": "javascript:alert(1)"}, is_update=False)
+    assert any("absolute HTTP or HTTPS URL" in e for e in errors)
+
+def test_validate_movie_runtime_must_be_string():
+    errors = validate_movie({"MovieName": "Test", "Runtime": 120}, is_update=False)
+    assert any("Runtime must be a string" in e for e in errors)
+
 # ─── AUTH TESTS ──────────────────────────────────────────────────────
 
 def test_get_authenticated_user_valid():
@@ -92,6 +108,10 @@ def test_validate_movie_update_name_too_long():
     data = {"MovieName": "A" * 300}
     errors = validate_movie_update(data)
     assert any("between 1 and 200" in e for e in errors)
+
+def test_validate_movie_update_rejects_empty_name():
+    errors = validate_movie_update({"MovieName": "   "})
+    assert any("non-empty string" in e for e in errors)
 
 def test_validate_movie_update_rating_out_of_range():
     data = {"Rating": 15}
