@@ -10,6 +10,8 @@ DOMAIN_PREFIX="${CINEVERSE_DOMAIN_PREFIX:-${PROJECT_NAME}-${ACCOUNT_ID}}"
 TEMPLATE="$ROOT/infrastructure/cineverse-v2.yaml"
 command -v aws >/dev/null || { echo 'AWS CLI is required.' >&2; exit 1; }
 [[ -f "$TEMPLATE" ]] || { echo "Missing $TEMPLATE" >&2; exit 1; }
+echo "==> Verifying Lambda source synchronization"
+python "$ROOT/scripts/check_lambda_sync.py"
 echo "==> Validating CloudFormation"
 aws cloudformation validate-template --template-body "file://$TEMPLATE" --region "$REGION" >/dev/null
 echo "==> Deploying $STACK_NAME to $REGION"
