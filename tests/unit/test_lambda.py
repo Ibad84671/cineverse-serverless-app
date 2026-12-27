@@ -248,6 +248,7 @@ def test_handler_delete_admin(mock_auth, mock_table):
         mock_admin.return_value = True
         event = {
             "httpMethod": "DELETE",
+            "path": "/movies/1",
             "pathParameters": {"movie_id": "1"}
         }
         response = lambda_handler(event, None)
