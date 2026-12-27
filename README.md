@@ -8,7 +8,7 @@ A premium serverless movie discovery platform built on AWS, combining a cinemati
 ![CloudFormation](https://img.shields.io/badge/IaC-CloudFormation-ff9900?logo=amazon-aws)
 ![Python](https://img.shields.io/badge/Backend-Python-3776AB?logo=python&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/Frontend-JavaScript-F7DF1E?logo=javascript&logoColor=111)
-![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF?logo=github-actions&logoColor=white)
+[![CI](https://github.com/Ibad84671/cineverse-serverless-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Ibad84671/cineverse-serverless-app/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 ## ✨ What CineVerse Does
