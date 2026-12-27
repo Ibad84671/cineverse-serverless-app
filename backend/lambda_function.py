@@ -66,7 +66,7 @@ def validate_movie(data, is_update=False):
     if "MovieName" in data:
         name = data["MovieName"]
         if not isinstance(name, str) or not name.strip() or len(name) > 200:
-            errors.append("MovieName must be a non-empty string with 1-200 characters")
+            errors.append("MovieName must be a non-empty string between 1 and 200 characters")
     if "Rating" in data:
         try:
             if isinstance(data["Rating"], bool):
