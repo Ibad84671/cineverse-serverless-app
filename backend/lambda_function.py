@@ -72,7 +72,9 @@ def validate_movie(data, is_update=False):
             if isinstance(data["Rating"], bool):
                 raise ValueError
             rating = float(data["Rating"])
-            if not math.isfinite(rating) or rating < 0 or rating > 10:
+            if not math.isfinite(rating):
+                errors.append("Rating must be a number")
+            elif rating < 0 or rating > 10:
                 errors.append("Rating must be between 0 and 10")
         except (ValueError, TypeError):
             errors.append("Rating must be a number")
