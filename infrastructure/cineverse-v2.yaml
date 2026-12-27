@@ -693,8 +693,27 @@ Resources:
     Type: AWS::ApiGateway::Deployment
     DependsOn: [GetMovies, PostMovie, GetMovie, PutMovie, DeleteMovie, GetWatchlist, PutWatchlist, DeleteWatchlist, OptionsMovies, OptionsMovie, OptionsWatchlist, OptionsWatchlistMovie]
     Properties: {RestApiId: !Ref Api}
+  ApiGatewayCloudWatchRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: apigateway.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs
+
+  ApiGatewayAccount:
+    Type: AWS::ApiGateway::Account
+    Properties:
+      CloudWatchRoleArn: !GetAtt ApiGatewayCloudWatchRole.Arn
+
   ApiStage:
     Type: AWS::ApiGateway::Stage
+    DependsOn: ApiGatewayAccount
     Properties:
       RestApiId: !Ref Api
       DeploymentId: !Ref ApiDeployment
