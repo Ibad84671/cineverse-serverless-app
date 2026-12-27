@@ -231,6 +231,7 @@ Resources:
           import os
           import uuid
           from datetime import datetime, timezone
+          from urllib.parse import urlparse
           
           import boto3
           from boto3.dynamodb.conditions import Key
@@ -285,24 +286,37 @@ Resources:
               for key, value in data.items():
                   if key not in MOVIE_FIELDS:
                       errors.append(f"Unsupported field: {key}")
-                  if key in {"Genre", "Language", "Director", "Remark", "PosterUrl", "BackdropUrl", "Overview"} and not isinstance(value, str):
+                  if key in {"Genre", "Language", "Director", "Remark", "PosterUrl", "BackdropUrl", "Overview", "Runtime"} and not isinstance(value, str):
                       errors.append(f"{key} must be a string")
-              if "MovieName" in data and isinstance(data["MovieName"], str) and len(data["MovieName"]) > 200:
-                  errors.append("MovieName must be between 1 and 200 characters")
+              if "MovieName" in data:
+                  name = data["MovieName"]
+                  if not isinstance(name, str) or not name.strip() or len(name) > 200:
+                      errors.append("MovieName must be a non-empty string with 1-200 characters")
               if "Rating" in data:
                   try:
+                      if isinstance(data["Rating"], bool):
+                          raise ValueError
                       rating = float(data["Rating"])
                       if not math.isfinite(rating) or rating < 0 or rating > 10:
                           errors.append("Rating must be between 0 and 10")
                   except (ValueError, TypeError):
                       errors.append("Rating must be a number")
               if "ReleaseYear" in data:
-                  try:
-                      year = int(data["ReleaseYear"])
+                  value = data["ReleaseYear"]
+                  if isinstance(value, bool) or not (
+                      isinstance(value, int) or (isinstance(value, str) and value.isdigit())
+                  ):
+                      errors.append("ReleaseYear must be an integer")
+                  else:
+                      year = int(value)
                       if year < 1900 or year > datetime.now(timezone.utc).year + 2:
                           errors.append(f"ReleaseYear must be between 1900 and {datetime.now(timezone.utc).year + 2}")
-                  except (ValueError, TypeError):
-                      errors.append("ReleaseYear must be a number")
+              for key in {"PosterUrl", "BackdropUrl"} & data.keys():
+                  value = data[key]
+                  if value and isinstance(value, str):
+                      parsed = urlparse(value)
+                      if parsed.scheme not in {"https", "http"} or not parsed.netloc:
+                          errors.append(f"{key} must be an absolute HTTP or HTTPS URL")
               return errors
           
           
