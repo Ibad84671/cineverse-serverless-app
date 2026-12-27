@@ -34,6 +34,11 @@ Resources:
         IgnorePublicAcls: true
         RestrictPublicBuckets: true
       VersioningConfiguration: {Status: Enabled}
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireNoncurrentFrontendAssets
+            Status: Enabled
+            NoncurrentVersionExpirationInDays: 30
       Tags:
         - {Key: Project, Value: !Ref ProjectName}
         - {Key: Environment, Value: !Ref EnvironmentName}
