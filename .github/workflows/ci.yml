@@ -25,7 +25,7 @@ jobs:
       - name: Lint
         run: flake8 backend/lambda_function.py --max-line-length=120 --ignore=E501,F403,F405,W503
       - name: Unit tests
-        run: PYTHONPATH=backend pytest tests/unit/ -v --cov=backend --cov-report=term-missing --cov-fail-under=80
+        run: AWS_DEFAULT_REGION=us-east-1 AWS_ACCESS_KEY_ID=testing AWS_SECRET_ACCESS_KEY=testing PYTHONPATH=backend pytest tests/unit/ -v --cov=backend --cov-report=term-missing --cov-fail-under=80
 
   infrastructure:
     name: CloudFormation validation
