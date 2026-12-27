@@ -24,6 +24,8 @@ jobs:
           pip install -r backend/requirements.txt -r backend/requirements-dev.txt
       - name: Lint
         run: flake8 backend/lambda_function.py --max-line-length=120 --ignore=E501,F403,F405,W503
+      - name: Verify deployed Lambda source matches tested backend
+        run: python scripts/check_lambda_sync.py
       - name: Unit tests
         run: AWS_DEFAULT_REGION=us-east-1 AWS_ACCESS_KEY_ID=testing AWS_SECRET_ACCESS_KEY=testing PYTHONPATH=backend pytest tests/unit/ -v --cov=backend --cov-report=term-missing --cov-fail-under=80
 
