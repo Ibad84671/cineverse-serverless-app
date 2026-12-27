@@ -25,6 +25,10 @@ embedded_lines = [
 embedded = "\n".join(embedded_lines).rstrip()
 source = source_path.read_text(encoding="utf-8").rstrip()
 
+if "      Handler: index.lambda_handler" not in template_path.read_text(encoding="utf-8"):
+    print("CloudFormation Handler must target index.lambda_handler.", file=sys.stderr)
+    raise SystemExit(1)
+
 if embedded != source:
     print("CloudFormation inline Lambda code is out of sync with backend/lambda_function.py.", file=sys.stderr)
     raise SystemExit(1)
