@@ -243,7 +243,7 @@ def test_handler_put_missing_movie(mock_auth, mock_table):
 @patch('lambda_function.get_authenticated_user')
 def test_handler_delete_admin(mock_auth, mock_table):
     mock_auth.return_value = "user-456"
-    mock_table.delete_item.return_value = {"Attributes": {}}
+    mock_table.delete_item.return_value = {"Attributes": {"MovieId": "1"}}
     with patch('lambda_function.is_admin') as mock_admin:
         mock_admin.return_value = True
         event = {
@@ -279,3 +279,107 @@ def test_handler_delete_missing_movie(mock_auth, mock_table):
         }
         response = lambda_handler(event, None)
         assert response["statusCode"] == 404
+
+# ─── EDGE-CASE AND WATCHLIST REGRESSION TESTS ──────────────────────────
+
+def test_validate_movie_rejects_non_object():
+    assert "Invalid request body" in validate_movie("not-an-object")
+
+def test_validate_movie_rejects_empty_name():
+    errors = validate_movie({"MovieName": "   "}, is_update=False)
+    assert any("cannot be empty" in error for error in errors)
+
+def test_validate_movie_update_rejects_empty_object():
+    assert validate_movie_update({}) == ["Request body must contain at least one field"]
+
+def test_decode_next_token_rejects_invalid_input():
+    from lambda_function import decode_next_token
+    assert decode_next_token("not-valid-json") is None
+
+@patch('lambda_function.table')
+def test_handler_get_invalid_limit(mock_table):
+    event = {"httpMethod": "GET", "path": "/movies", "queryStringParameters": {"limit": "abc"}}
+    assert lambda_handler(event, None)["statusCode"] == 400
+    mock_table.scan.assert_not_called()
+
+@patch('lambda_function.table')
+def test_handler_get_invalid_next_token(mock_table):
+    event = {"httpMethod": "GET", "path": "/movies", "queryStringParameters": {"nextToken": "bad"}}
+    assert lambda_handler(event, None)["statusCode"] == 400
+    mock_table.scan.assert_not_called()
+
+@patch('lambda_function.table')
+def test_handler_get_pagination_returns_next_token(mock_table):
+    mock_table.scan.return_value = {
+        "Items": [{"MovieId": "1", "MovieName": "Test"}],
+        "LastEvaluatedKey": {"MovieId": "1"}
+    }
+    event = {"httpMethod": "GET", "path": "/movies"}
+    result = lambda_handler(event, None)
+    body = json.loads(result["body"])
+    assert result["statusCode"] == 200
+    assert body["nextToken"]
+
+@patch('lambda_function.library_table')
+@patch('lambda_function.get_authenticated_user')
+def test_handler_watchlist_get(mock_auth, mock_library):
+    mock_auth.return_value = "user-123"
+    mock_library.query.return_value = {"Items": [{"MovieId": "1"}]}
+    event = {"httpMethod": "GET", "path": "/watchlist"}
+    result = lambda_handler(event, None)
+    assert result["statusCode"] == 200
+    assert json.loads(result["body"])["data"][0]["MovieId"] == "1"
+
+@patch('lambda_function.library_table')
+@patch('lambda_function.table')
+@patch('lambda_function.get_authenticated_user')
+def test_handler_watchlist_put(mock_auth, mock_table, mock_library):
+    mock_auth.return_value = "user-123"
+    mock_table.get_item.return_value = {"Item": {"MovieId": "1", "MovieName": "Test"}}
+    event = {"httpMethod": "PUT", "path": "/watchlist/1", "pathParameters": {"movie_id": "1"}}
+    result = lambda_handler(event, None)
+    assert result["statusCode"] == 200
+    mock_library.put_item.assert_called_once()
+
+@patch('lambda_function.library_table')
+@patch('lambda_function.get_authenticated_user')
+def test_handler_watchlist_delete(mock_auth, mock_library):
+    mock_auth.return_value = "user-123"
+    event = {"httpMethod": "DELETE", "path": "/watchlist/1", "pathParameters": {"movie_id": "1"}}
+    result = lambda_handler(event, None)
+    assert result["statusCode"] == 200
+    mock_library.delete_item.assert_called_once()
+
+@patch('lambda_function.get_authenticated_user')
+def test_handler_watchlist_requires_auth(mock_auth):
+    mock_auth.return_value = None
+    event = {"httpMethod": "GET", "path": "/watchlist"}
+    assert lambda_handler(event, None)["statusCode"] == 401
+
+@patch('lambda_function.get_authenticated_user')
+def test_handler_watchlist_rejects_unsupported_method(mock_auth):
+    mock_auth.return_value = "user-123"
+    event = {"httpMethod": "PATCH", "path": "/watchlist/1", "pathParameters": {"movie_id": "1"}}
+    assert lambda_handler(event, None)["statusCode"] == 405
+
+@patch('lambda_function.table')
+def test_handler_returns_safe_error_for_unexpected_exception(mock_table):
+    mock_table.scan.side_effect = RuntimeError("database details should not leak")
+    result = lambda_handler({"httpMethod": "GET", "path": "/movies"}, None)
+    assert result["statusCode"] == 500
+    assert "database details" not in result["body"]
+
+@patch('lambda_function.get_authenticated_user')
+def test_handler_post_rejects_invalid_movie(mock_auth):
+    mock_auth.return_value = "user-123"
+    event = {"httpMethod": "POST", "path": "/movies", "body": json.dumps({"MovieName": ""})}
+    assert lambda_handler(event, None)["statusCode"] == 400
+
+@patch('lambda_function.table')
+@patch('lambda_function.get_authenticated_user')
+def test_handler_put_rejects_invalid_json(mock_auth, mock_table):
+    mock_auth.return_value = "user-123"
+    mock_table.get_item.return_value = {"Item": {"MovieId": "1", "createdBy": "user-123"}}
+    event = {"httpMethod": "PUT", "path": "/movies/1", "pathParameters": {"movie_id": "1"}, "body": "not-json"}
+    assert lambda_handler(event, None)["statusCode"] == 400
+
