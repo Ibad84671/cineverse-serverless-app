@@ -87,7 +87,7 @@ def validate_movie(data, is_update=False):
                 errors.append(f"ReleaseYear must be between 1900 and {datetime.now(timezone.utc).year + 2}")
     for key in {"PosterUrl", "BackdropUrl"} & data.keys():
         value = data[key]
-        if value:
+        if value and isinstance(value, str):
             parsed = urlparse(value)
             if parsed.scheme not in {"https", "http"} or not parsed.netloc:
                 errors.append(f"{key} must be an absolute HTTP or HTTPS URL")
