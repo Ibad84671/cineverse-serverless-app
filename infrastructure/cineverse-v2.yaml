@@ -521,7 +521,11 @@ Resources:
       DeploymentId: !Ref ApiDeployment
       StageName: !Ref EnvironmentName
       MethodSettings:
-        - {ResourcePath: '/*', HttpMethod: '*', MetricsEnabled: true}
+        - ResourcePath: '/*'
+          HttpMethod: '*'
+          MetricsEnabled: true
+          ThrottlingBurstLimit: 100
+          ThrottlingRateLimit: 50
       AccessLogSetting:
         DestinationArn: !GetAtt ApiAccessLogs.Arn
         Format: '{"requestId":"$context.requestId","status":"$context.status","httpMethod":"$context.httpMethod","path":"$context.path","latency":"$context.responseLatency"}'
