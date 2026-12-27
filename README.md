@@ -1,4 +1,4 @@
-# 🎬 CineVerse
+# CineVerse: Serverless Movie Discovery on AWS
 
 **Discover. Save. Rewatch.**
 
@@ -117,12 +117,8 @@ CineVerse uses managed/serverless AWS services to avoid always-on compute. Actua
 
 - [Architecture](docs/architecture.md)
 - [Deployment](docs/deployment.md)
-- [API](docs/api.md)
-- [Authentication](docs/authentication.md)
-- [Recommendations](docs/recommendations.md)
+- [Operations](docs/operations.md)
 - [Security](docs/security.md)
-- [Development](docs/development.md)
-- [Troubleshooting](docs/troubleshooting.md)
 
 ## 🤝 Contributing
 
