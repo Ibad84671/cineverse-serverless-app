@@ -45,7 +45,8 @@ jobs:
         with: {fetch-depth: 0}
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
-        env: {GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: CodeQL
         uses: github/codeql-action/init@v3
         with: {languages: python, javascript}
@@ -70,4 +71,4 @@ jobs:
           test -f frontend/config.example.js
       - name: Check for accidental secrets
         run: |
-          ! grep -RniE 'AKIA[0-9A-Z]{16}|aws_secret_access_key|password[[:space:]]*=' frontend backend infrastructure || true
+          ! grep -RniE 'AKIA[0-9A-Z]{16}|aws_secret_access_key|password[[:space:]]*=' frontend backend infrastructure
