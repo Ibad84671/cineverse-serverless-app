@@ -212,7 +212,7 @@ Resources:
     Properties:
       FunctionName: !Sub '${ProjectName}-${EnvironmentName}-api'
       Runtime: python3.12
-      Handler: index.handler
+      Handler: index.lambda_handler
       MemorySize: 256
       Timeout: 10
       ReservedConcurrentExecutions: 10
